@@ -92,7 +92,8 @@ Capabilities and Limitations Lab/
 ├── requirements.txt
 ├── .env.example
 ├── .gitignore
-└── README.md
+├── README.md
+└── Submission_Summary.md
 ```
 
 ### Module Description
@@ -115,6 +116,7 @@ Capabilities and Limitations Lab/
 | `results/reasoning_results.json` | Stores the latest arithmetic and logic prompts, responses and correctness checks |
 | `results/business_safeguards.json` | Stores five business safeguards |
 | `results/evaluation_report.md` | Contains experiment methodology, results and observations |
+| `Submission_Summary.md` | Provides a concise overview of completed experiments, key results, evidence files and final verification |
 
 ## 6. Installation and Setup
 
@@ -482,6 +484,7 @@ The following JSON files retain the experiment prompts and outputs:
 | `results/long_context_results.json` | Long-context retrieval result, including the 31,961-token input |
 | `results/reasoning_results.json` | Latest arithmetic and logic experiment records |
 | `results/business_safeguards.json` | Five business safeguards |
+| `Submission_Summary.md` | Submission overview, key results, evidence locations and verification status |
 
 ## 11. Limitations
 
