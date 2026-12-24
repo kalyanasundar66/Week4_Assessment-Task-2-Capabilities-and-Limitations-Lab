@@ -1,21 +1,7 @@
 
-def is_prime(number):
-    """Check whether an integer is prime."""
+import pytest
 
-    if number <= 1:
-        return False
-
-    if number == 2:
-        return True
-
-    if number % 2 == 0:
-        return False
-
-    for i in range(3, int(number**0.5) + 1, 2):
-        if number % i == 0:
-            return False
-
-    return True
+from src.prime_checker import is_prime
 
 
 def test_prime_negative_number():
@@ -64,3 +50,18 @@ def test_prime_ninety_seven():
 
 def test_prime_hundred():
     assert is_prime(100) is False
+
+
+def test_prime_invalid_string():
+    with pytest.raises(TypeError):
+        is_prime("17")
+
+
+def test_prime_invalid_float():
+    with pytest.raises(TypeError):
+        is_prime(17.5)
+
+
+def test_prime_invalid_boolean():
+    with pytest.raises(TypeError):
+        is_prime(True)

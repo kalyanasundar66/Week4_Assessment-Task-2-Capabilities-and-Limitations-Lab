@@ -35,17 +35,30 @@ It also demonstrates five business safeguards for implementing AI systems more r
 
 | Technology | Purpose |
 |---|---|
-| Python | Programming language |
+| Python 3.14.10 | Programming language |
 | Google Gemini 3.5 Flash Lite | Large Language Model |
-| Google GenAI SDK | Gemini API integration |
+| Google GenAI SDK 3.12.0 | Gemini API integration |
 | python-dotenv | Environment variable management |
 | Pydantic | Data validation |
 | tiktoken | Token counting |
-| pytest | Automated testing |
+| pytest 9.2.0 | Automated testing |
 | JSON | Experiment result storage |
 | Markdown | Evaluation report |
 
-## 4. Project Architecture
+## 4. Model Configuration
+
+| Parameter | Value |
+|---|---|
+| LLM Provider | Google Gemini |
+| Model | gemini-3.5-flash-lite |
+| API | Google GenAI SDK |
+| SDK Version | 3.12.0 |
+| Python Version | 3.14.10 |
+| Experiment Execution Date | 24 December 2026 |
+| Temperature | 0 requested; actual provider setting not independently verified |
+| Evaluation Method | Manual evaluation and automated testing |
+
+## 5. Project Architecture
 
 ```text
 Capabilities and Limitations Lab/
@@ -65,7 +78,8 @@ Capabilities and Limitations Lab/
 │   ├── hallucination_tests.py
 │   ├── context_tests.py
 │   ├── reasoning_tests.py
-│   └── safeguards.py
+│   ├── safeguards.py
+│   └── prime_checker.py
 │
 ├── tests/
 │   └── test_prime.py
@@ -88,10 +102,11 @@ Capabilities and Limitations Lab/
 | `src/context_tests.py` | Tests information retrieval from long text |
 | `src/reasoning_tests.py` | Tests arithmetic and logical reasoning |
 | `src/safeguards.py` | Defines five business safeguards |
-| `tests/test_prime.py` | Tests the generated prime-checking function |
+| `src/prime_checker.py` | Contains the prime-checking implementation |
+| `tests/test_prime.py` | Tests the prime-checking implementation |
 | `results/` | Stores experiment results and reports |
 
-## 5. Installation and Setup
+## 6. Installation and Setup
 
 ### Prerequisites
 
@@ -153,7 +168,7 @@ Ensure the environment variables are loaded correctly by the application.
 
 Do not print or expose the actual API key.
 
-## 6. Running the Experiments
+## 7. Running the Experiments
 
 Run the individual experiment modules from the project root.
 
@@ -219,9 +234,9 @@ results/business_safeguards.json
 python -m pytest tests/test_prime.py -v
 ```
 
-Runs the automated tests for the prime-checking function.
+Runs the automated tests for the prime-checking implementation.
 
-## 7. Experiment Results
+## 8. Experiment Results
 
 ### A. LLM Capability Evaluation
 
@@ -238,26 +253,42 @@ The five core capability experiments achieved the following results:
 
 **Capability evaluation score: 100%**
 
+The 100% score applies only to these five selected experiments and does not represent overall model accuracy.
+
 ### B. Code Generation Verification
 
 The model generated a Python prime-checking function.
 
-The function included:
+The generated algorithm included:
 
 - Handling of negative numbers and zero.
 - Correct handling of 1 and 2.
 - Detection of even numbers.
 - Divisor checking up to the square root of the number.
 
-Pytest results:
+The algorithm was used as the basis for a separate implementation in `src/prime_checker.py`.
+
+Additional input-type validation was included to reject invalid strings, floating-point values and Boolean inputs.
+
+#### Pytest Results
 
 | Metric | Result |
 |---|---:|
-| Total test cases | 12 |
-| Passed | 12 |
+| Total test cases | 15 |
+| Passed | 15 |
 | Failed | 0 |
+| Input validation tests | 3 |
 
-The tests were executed against the function copied from the model-generated response.
+The test cases covered:
+
+- Negative numbers, zero and one.
+- Prime numbers such as 2, 3, 17, 29 and 97.
+- Composite numbers such as 4, 9, 25 and 100.
+- Invalid string input.
+- Invalid floating-point input.
+- Boolean input.
+
+Note: The tests verify the enhanced implementation derived from the model-generated algorithm. They do not directly execute the original raw Gemini response.
 
 ### C. Knowledge Cutoff Experiment
 
@@ -265,9 +296,15 @@ The model was asked about technology and AI developments in December 2026.
 
 It stated that it did not know and reported a January 2025 knowledge cutoff.
 
-The model avoided inventing specific events and dates.
+According to Google's official Gemini 3.5 Flash-Lite model card, the documented knowledge cutoff is March 2026. Google also notes that some information domains may remain limited to January 2025.
 
-Note: The model's self-reported cutoff was not independently verified. The report records a March 2026 cutoff attributed to Google's model documentation; this should be checked against the official documentation for the exact model version.
+Therefore, the model's January 2025 response does not necessarily contradict the official March 2026 cutoff. It may reflect domain-specific knowledge limitations.
+
+The model avoided inventing specific December 2026 events and dates.
+
+Official reference:
+
+https://deepmind.google/models/model-cards/gemini-3-5-flash-lite/
 
 ### D. Hallucination Experiment
 
@@ -298,23 +335,39 @@ A document containing 40 sections was generated, with a unique verification code
 
 Observation:
 
-The model successfully retrieved the information from the middle of the document. This experiment does not measure the maximum context-window capacity.
+The model successfully retrieved the information from the middle of the document.
+
+This experiment demonstrates middle-position retrieval, not the maximum context-window capacity.
 
 ### F. Reasoning Experiments
 
-**Multi-Step Arithmetic**
+#### Multi-Step Arithmetic
 
-The model correctly calculated the final purchase cost:
+The problem involved purchasing 120 laptops at Rs. 35,000 each, applying a 10% discount and adding Rs. 50,000 transportation charges.
 
-Rs. 38,30,000
+Manual calculation:
+
+Original cost = 120 × 35,000 = Rs. 42,00,000
+
+Discount = Rs. 4,20,000
+
+Discounted cost = Rs. 37,80,000
+
+Transportation = Rs. 50,000
+
+Final cost = Rs. 38,30,000
+
+The model correctly calculated:
+
+**Rs. 38,30,000**
 
 The result was manually verified.
 
 Rating: 5/5
 
-**Logical Reasoning**
+#### Logical Reasoning
 
-The expected assignment was:
+Expected assignment:
 
 | Employee | Role |
 |---|---|
@@ -330,7 +383,7 @@ Observation:
 
 The experiment demonstrates that LLMs can make logical reasoning errors, even when they subsequently correct themselves.
 
-## 8. Five Business Safeguards
+## 9. Five Business Safeguards
 
 ### 1. Human-in-the-Loop Review
 
@@ -342,7 +395,10 @@ Example: A finance employee verifies an AI-generated refund recommendation.
 
 Validate user inputs, file formats, required fields and input sizes.
 
-Example: Reject empty files and unsupported file formats.
+Examples:
+
+- Reject empty files and unsupported formats.
+- Avoid sending unnecessary confidential or personal information to external AI services.
 
 ### 3. Output Validation
 
@@ -356,11 +412,19 @@ Verify factual information against trusted databases, documents and authoritativ
 
 ### 5. Monitoring and Logging
 
-Monitor response time, token usage, API costs, model failures and hallucination rates.
+Monitor:
+
+- Response time.
+- Token usage.
+- API costs.
+- Model failures.
+- Hallucination rates.
+
+Protect logs from exposing API keys and confidential information.
 
 These safeguards help improve reliability and accountability in business applications.
 
-## 9. Limitations
+## 10. Limitations
 
 The experiments identify several important limitations:
 
@@ -372,7 +436,7 @@ The experiments identify several important limitations:
 6. Prompt instructions can reduce certain errors but cannot eliminate all hallucinations.
 7. API availability, rate limits and model behaviour may vary.
 
-## 10. Key Learnings
+## 11. Key Learnings
 
 Through this project, the following concepts were explored:
 
@@ -385,19 +449,21 @@ Through this project, the following concepts were explored:
 - Automated testing of generated code.
 - Responsible AI safeguards for business applications.
 
-## 11. Conclusion
+## 12. Conclusion
 
 This project demonstrates how Large Language Models can perform tasks such as summarisation, classification, information extraction, translation and code generation.
 
-Gemini achieved 25/25 (100%) in the five selected capability experiments. The copied prime-checking implementation also passed all 12 pytest test cases.
+Gemini achieved 25/25 (100%) in the five selected capability experiments.
+
+The enhanced prime-checking implementation, based on the Gemini-generated algorithm, passed all 15 pytest test cases, including three additional input-validation tests.
 
 However, the hallucination and reasoning experiments demonstrate that LLMs can produce unsupported information and inconsistent answers.
 
-Reliable AI applications should therefore combine model capabilities with human review, input validation, output validation, trusted information sources and continuous monitoring.
+Reliable AI applications should therefore combine model capabilities with human review, input validation, output validation, trusted information sources, data protection and continuous monitoring.
 
 **The key learning is that LLMs are useful tools, but their outputs should be verified before being used for important business decisions.**
 
-## 12. Author
+## 13. Author
 
 **Kalyana Sundar**
 
