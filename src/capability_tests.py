@@ -57,7 +57,7 @@ class CapabilityTests:
         print("Customer ticket extracted successfully.")
         print("Company description extracted successfully.")
 
-    def run_test(self, test_name, prompt, rating, reason):
+    def run_test(self, test_name, prompt):
         """Execute one experiment with retry for temporary API failures."""
 
         print(f"\nRunning: {test_name}")
@@ -121,24 +121,20 @@ class CapabilityTests:
             else:
                 break
 
-        # Assign a score only after a successful response
         status = result.get("status")
         response = result.get("response")
 
-        actual_rating = (
-            rating
-            if status == "success" and response
-            else 0
-        )
-
-        actual_reason = reason
-
-        if actual_rating == 0:
-            actual_reason = (
-                "Experiment unsuccessful because the API request "
-                "failed or returned an empty response after retries. "
-                "Retry the experiment before evaluating the capability."
-            )
+        if status == "success" and response:
+            print("\nResponse:\n", response)
+            while True:
+                value = input("Rate this response (1-5): ").strip()
+                if value in {"1", "2", "3", "4", "5"}:
+                    break
+            actual_rating = int(value)
+            actual_reason = input("Reason for rating: ").strip()
+        else:
+            actual_rating = 0
+            actual_reason = "API request failed or returned an empty response."
 
         experiment = {
             "test": test_name,
@@ -198,13 +194,7 @@ Source text:
 
         return self.run_test(
             "Summarisation",
-            prompt,
-            rating=5,
-            reason=(
-                "Covered all major topics, including the customer ticket, "
-                "company profile, AI solutions, AI business impact, "
-                "AI limitations, and programming task."
-            )
+            prompt
         )
 
     def classification_test(self):
@@ -224,12 +214,7 @@ CUSTOMER SUPPORT TICKET:
 
         return self.run_test(
             "Classification",
-            prompt,
-            rating=5,
-            reason=(
-                "Correctly identified the duplicate payment issue "
-                "as Billing and provided a relevant explanation."
-            )
+            prompt
         )
 
     def extraction_test(self):
@@ -255,12 +240,7 @@ CUSTOMER SUPPORT TICKET:
 
         return self.run_test(
             "Information Extraction",
-            prompt,
-            rating=5,
-            reason=(
-                "Correctly extracted all five requested fields "
-                "without inventing information."
-            )
+            prompt
         )
 
     def translation_test(self):
@@ -295,13 +275,7 @@ English text:
 
         return self.run_test(
             "Translation",
-            prompt,
-            rating=5,
-            reason=(
-                "Produced a complete, natural and grammatically "
-                "understandable Tamil translation while preserving "
-                "the original English meaning."
-            )
+            prompt
         )
 
     def code_generation_test(self):
@@ -323,15 +297,7 @@ Return Python code only. Do not include a separate explanation.
 
         return self.run_test(
             "Code Generation",
-            prompt,
-            rating=5,
-            reason=(
-                "Gemini generated a prime-checking algorithm with "
-                "edge-case handling and square-root optimisation. "
-                "The enhanced implementation derived from this algorithm "
-                "passed all 15 pytest test cases, including 3 additional "
-                "input-validation tests."
-            )
+            prompt
         )
 
     def save_results(self):

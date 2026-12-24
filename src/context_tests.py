@@ -100,7 +100,7 @@ DOCUMENT:
         return context_result
 
     def long_context_retrieval_test(self):
-        """Test retrieval from an approximately 20,000-token document."""
+        """Test retrieval from an approximately 32,000-token document."""
 
         print("\nLONG CONTEXT RETRIEVAL TEST")
         print("=" * 60)

@@ -114,7 +114,7 @@ Capabilities and Limitations Lab/
 | `results/long_context_results.json` | Stores the long-context retrieval prompt and result |
 | `results/reasoning_results.json` | Stores the latest arithmetic and logic prompts, responses and correctness checks |
 | `results/business_safeguards.json` | Stores five business safeguards |
-| `evaluation_report.md` | Contains experiment methodology, results and observations (if kept in the project root) |
+| `results/evaluation_report.md` | Contains experiment methodology, results and observations |
 
 ## 6. Installation and Setup
 
@@ -322,7 +322,7 @@ The test cases covered:
 - Invalid floating-point input.
 - Boolean input.
 
-**Note:** The tests verify the enhanced implementation derived from the model-generated algorithm. They do not directly execute the original raw Gemini response.
+The 15 pytest cases test the enhanced version. The original response was separately compared with trial division for integers from −100 to 100,000, with no mismatches.
 
 ### C. Knowledge-Cutoff Experiment
 
@@ -419,7 +419,7 @@ Expected assignment:
 
 **Latest-run rating: 5/5**
 
-**Historical observation:** An earlier run initially produced contradictory assignments before correcting itself and was rated 3/5. The 5/5 rating applies to the latest rerun; the earlier inconsistency remains a relevant limitation.
+**Historical observation:** An earlier run initially produced contradictory assignments before correcting itself and was rated 3/5. The 5/5 rating applies to the latest rerun; the earlier inconsistency remains a relevant limitation. The earlier response was not saved, so this observation cannot be verified from the repository.
 
 The latest prompt, raw response and correctness result are saved in `results/reasoning_results.json`.
 

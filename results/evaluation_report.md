@@ -334,6 +334,10 @@ The answer matches the manual calculation.
 
 The model was asked to solve an employee-role assignment puzzle using the clues supplied in the logic-test prompt.
 
+**Clues:** (1) Arun is not the Manager. (2) Bala is not the Developer. (3) Charan is the Analyst.
+
+**Hand check:** Charan is the Analyst, leaving Manager and Developer. Bala cannot be the Developer, so Bala is the Manager. Arun is therefore the Developer, which agrees with clue 1.
+
 **Expected assignment**
 
 | Employee | Role |
@@ -354,7 +358,7 @@ The latest run's automated logic checker passed after normalising Markdown forma
 
 **Latest-run rating: 5/5**
 
-**Historical observation:** An earlier run initially produced contradictory assignments before correcting itself. That earlier response was rated 3/5. The latest run was clean and correct, so the 5/5 rating applies to the latest rerun rather than erasing the earlier observed inconsistency.
+**Historical observation:** The earlier response was not saved, so this observation cannot be verified from the repository.
 
 The complete prompts, expected answers, raw responses, token counts and correctness flags are saved in `results/reasoning_results.json`.
 
