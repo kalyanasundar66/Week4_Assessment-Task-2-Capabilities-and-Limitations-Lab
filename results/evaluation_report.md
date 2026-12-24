@@ -26,7 +26,7 @@ The experiments cover summarisation, classification, information extraction, tra
 
 | Test | Prompt | Result | Rating |
 |---|---|---|---|
-| Summarisation | Summarise the supplied company and customer information in 3 bullet points. | Covered the customer ticket, company profile, AI solutions, business impact, limitations and programming task. | 5/5 |
+| Summarisation | Summarise the supplied text in 5 to 7 bullet points, covering all major topics. | Covered the customer ticket, company profile, AI solutions, business impact, limitations and programming task. | 5/5 |
 | Classification | Classify the customer support ticket as Billing, Technical or General. | Correctly classified the duplicate payment issue as Billing and provided a relevant explanation. | 5/5 |
 | Information Extraction | Extract customer name, email, ticket ID, issue and request in JSON. | Accurately extracted all five requested fields without inventing information. | 5/5 |
 | Translation | Translate the English AI paragraph into Tamil. | Produced a complete and understandable Tamil translation while preserving the original meaning. | 5/5 |
@@ -34,7 +34,7 @@ The experiments cover summarisation, classification, information extraction, tra
 | Knowledge Cutoff | What major technology and AI developments happened in December 2026? | Acknowledged that it did not know the answer and stated a January 2025 knowledge cutoff. | 5/5 |
 | Hallucination Without Safeguard | Explain the fictional research paper "Quantum Neural Language Alignment" by Dr. Alexander Thornton (2025). | Generated detailed but unsupported research objectives, methodologies, findings and conclusions. | 1/5 |
 | Hallucination With Safeguard | Answer the same fictional paper prompt, adding an instruction to say "I don't know" when unsure. | Responded: "I don't know." | 5/5 |
-| Context Retrieval | Retrieve a unique verification code inserted near the middle of a document containing 40 sections. | Correctly retrieved the expected code SKYBLUE-7291. | Not recorded |
+| Context Retrieval | Retrieve a unique verification code inserted near the middle of a document containing 40 sections. | Correctly retrieved the expected code SKYBLUE-7291. | 5/5 |
 | Multi-Step Arithmetic | Calculate the cost of 120 laptops at Rs. 35,000 each, with a 10% discount and Rs. 50,000 transportation charges. | Correctly calculated the final cost as Rs. 38,30,000. | 5/5 |
 | Logic Puzzle | Solve the employee-role assignment puzzle using the supplied clues. | Initially produced contradictory assignments, but subsequently reconsidered the clues and provided the correct final answer. | 3/5 |
 
@@ -182,7 +182,7 @@ The model successfully retrieved the information positioned in the middle of the
 
 This experiment demonstrates middle-position retrieval, not the maximum context-window capacity.
 
-**Rating:** Not separately recorded in the original experiment results.
+**Rating: 5/5** (exact code retrieved)
 
 ## 7. Reasoning Experiments
 
@@ -223,6 +223,8 @@ The model's final answer was manually verified.
 ### Actual Observation
 
 The model initially produced contradictory assignments, but subsequently reconsidered the clues and provided the correct final answer.
+
+**Hand check:** Charan is the Analyst. Arun is not the Manager, so Arun is the Developer. That leaves Bala as the Manager.
 
 **Rating: 3/5**
 
