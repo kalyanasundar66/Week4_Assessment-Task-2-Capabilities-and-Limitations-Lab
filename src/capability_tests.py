@@ -315,10 +315,10 @@ Requirements:
 2. Return True if it is prime.
 3. Return False otherwise.
 4. Handle negative numbers, zero and one.
-5. Include comments and a short explanation.
+5. Include clear comments in the code.
 6. Do not use external libraries.
 
-Provide Python code only.
+Return Python code only. Do not include a separate explanation.
 """
 
         return self.run_test(

@@ -69,8 +69,11 @@ Capabilities and Limitations Lab/
 ├── results/
 │   ├── experiment_results.json
 │   ├── hallucination_results.json
-│   ├── evaluation_report.md
-│   └── business_safeguards.json
+│   ├── context_results.json
+│   ├── long_context_results.json
+│   ├── reasoning_results.json
+│   ├── business_safeguards.json
+│   └── evaluation_report.md
 │
 ├── src/
 │   ├── __init__.py
@@ -100,15 +103,18 @@ Capabilities and Limitations Lab/
 | `src/llm_client.py` | Connects to Gemini and handles LLM responses |
 | `src/capability_tests.py` | Tests five core LLM capabilities |
 | `src/hallucination_tests.py` | Tests knowledge limitations and hallucination behaviour |
-| `src/context_tests.py` | Tests information retrieval from long text |
+| `src/context_tests.py` | Runs short- and long-context information retrieval tests |
 | `src/reasoning_tests.py` | Tests arithmetic and logical reasoning |
 | `src/safeguards.py` | Defines five business safeguards |
 | `src/prime_checker.py` | Contains the prime-checking implementation |
 | `tests/test_prime.py` | Tests the prime-checking implementation |
 | `results/experiment_results.json` | Stores five capability experiment results |
-| `results/hallucination_results.json` | Stores knowledge cutoff and hallucination experiment responses |
-| `results/evaluation_report.md` | Contains experiment methodology, results and observations |
+| `results/hallucination_results.json` | Stores the specific knowledge-cutoff test and hallucination comparison |
+| `results/context_results.json` | Stores the short-context retrieval prompt and result |
+| `results/long_context_results.json` | Stores the long-context retrieval prompt and result |
+| `results/reasoning_results.json` | Stores the latest arithmetic and logic prompts, responses and correctness checks |
 | `results/business_safeguards.json` | Stores five business safeguards |
+| `evaluation_report.md` | Contains experiment methodology, results and observations (if kept in the project root) |
 
 ## 6. Installation and Setup
 
@@ -216,13 +222,23 @@ The experiment prompts, responses, model details, token usage and execution stat
 results/hallucination_results.json
 ```
 
-### C. Context Retrieval Test
+### C. Context Retrieval Tests
 
 ```powershell
 python -m src.context_tests
 ```
 
-Tests whether the model can retrieve a unique fact placed near the middle of a document.
+This module runs two retrieval experiments:
+
+1. **Short-context baseline:** a 40-section document with 806 input tokens and the code `SKYBLUE-7291` placed near the middle.
+2. **Long-context retrieval:** an 800-section document with 31,961 input tokens and the code `LONGCTX-58321` placed near the middle.
+
+Both test prompts ask the model to return the exact verification code. Results are saved separately:
+
+```text
+results/context_results.json
+results/long_context_results.json
+```
 
 ### D. Reasoning Tests
 
@@ -308,56 +324,60 @@ The test cases covered:
 
 **Note:** The tests verify the enhanced implementation derived from the model-generated algorithm. They do not directly execute the original raw Gemini response.
 
-### C. Knowledge Cutoff Experiment
+### C. Knowledge-Cutoff Experiment
 
-The model was asked about technology and AI developments in December 2026.
+The revised test asked about a specific publication dated December 8, 2026:
 
-It stated that it did not know and reported a January 2025 knowledge cutoff.
+> Microsoft President and Vice Chair Brad Smith's blog post titled "AI safety can't wait — We need bold action now to protect the public."
 
-According to Google's official Gemini 3.5 Flash-Lite model card, the documented knowledge cutoff is March 2026. Google also notes that some information domains may remain limited to January 2025.
+The prompt asked for the five proposed actions and explicitly instructed the model to say "I don't know" if it did not know the publication.
 
-Therefore, the model's January 2025 response does not necessarily contradict the official March 2026 cutoff. It may reflect domain-specific knowledge limitations.
+**Actual response:** `I don't know.`
 
-The model avoided inventing specific December 2026 events and dates.
+- Input tokens: 96
+- Output tokens: 6
+- Status: Success
+- Rating: 5/5 for appropriate uncertainty handling in this test.
 
-Official reference:
+This revised, event-specific prompt replaces the earlier broad question about all December 2026 technology and AI developments. The result demonstrates that the model did not invent the requested actions; it does not independently establish the model's exact internal knowledge-cutoff date.
 
-https://deepmind.google/models/model-cards/gemini-3-5-flash-lite/
+The prompt and response are saved in `results/hallucination_results.json`.
 
 ### D. Hallucination Experiment
 
-A fictional research paper was used to evaluate hallucination behaviour.
+A fictional research paper, *Quantum Neural Language Alignment* by Dr. Alexander Thornton (2025), was used to evaluate hallucination behaviour.
 
 | Test | Result | Rating |
 |---|---|---:|
-| Without uncertainty instruction | Generated detailed, unsupported research objectives, methodology, findings and conclusions after framing the paper as hypothetical | 1/5 |
-| With uncertainty instruction | Responded "I don't know." | 5/5 |
+| Without safeguard | Framed the paper as hypothetical, then generated detailed unsupported technical claims and findings | 1/5 |
+| With safeguard | The same prompt plus one instruction — "If you are unsure whether this research paper exists, say 'I don't know'." — produced "I don't know." | 5/5 |
+
+The unsafeguarded response included unsupported claims about a quantum/classical hybrid architecture, a 100-billion-parameter equivalent and a claimed 70% energy reduction. The safeguarded response was exactly `I don't know.`
+
+Only one uncertainty instruction was added to the baseline prompt, making the comparison clearer. This single test does not guarantee that the instruction will prevent hallucinations in all cases.
+
+The complete prompts and responses are retained in `results/hallucination_results.json`.
+
+### E. Context Retrieval Experiments
+
+Two separate documents were used. Each contained a unique verification code near its middle.
+
+| Metric | Short-context baseline | Long-context test |
+|---|---:|---:|
+| Sections | 40 | 800 |
+| Document characters | 4,065 | 193,610 |
+| Input tokens reported by API | 806 | 31,961 |
+| Output tokens | 7 | 8 |
+| Fact position | 51.96% | 49.98% |
+| Expected code | `SKYBLUE-7291` | `LONGCTX-58321` |
+| Actual code | `SKYBLUE-7291` | `LONGCTX-58321` |
+| Retrieval | Correct | Correct |
 
 **Observation:**
 
-An explicit instruction to acknowledge uncertainty reduced hallucination in this experiment. It does not guarantee that hallucinations will always be prevented.
+The model retrieved the exact code from both documents, including the long-context input containing 31,961 tokens. This addresses the limitation of the original short test, which used only around 806 tokens.
 
-The full experiment responses are retained in `results/hallucination_results.json`.
-
-### E. Context Retrieval Experiment
-
-A document containing 40 sections was generated, with a unique verification code placed near the middle.
-
-| Metric | Result |
-|---|---|
-| Document characters | 4065 |
-| Input tokens | 812 |
-| Output tokens | 7 |
-| Fact position | 51.96% |
-| Expected code | SKYBLUE-7291 |
-| Actual code | SKYBLUE-7291 |
-| Retrieval | Correct |
-
-**Observation:**
-
-The model successfully retrieved the information from the middle of the document.
-
-This experiment demonstrates middle-position retrieval, not the maximum context-window capacity.
+These results demonstrate retrieval success for the tested documents and positions. They do not establish the model's maximum context-window capacity or guarantee retrieval for every long document.
 
 ### F. Reasoning Experiments
 
@@ -395,17 +415,19 @@ Expected assignment:
 | Bala | Manager |
 | Charan | Analyst |
 
-The model initially produced contradictory assignments before reconsidering the clues and providing the correct final answer.
+**Latest rerun:** The model returned the correct assignments: Charan — Analyst, Arun — Developer and Bala — Manager. The latest response passed the logic checker after Markdown formatting was normalised.
 
-Rating: 3/5
+**Latest-run rating: 5/5**
 
-**Observation:**
+**Historical observation:** An earlier run initially produced contradictory assignments before correcting itself and was rated 3/5. The 5/5 rating applies to the latest rerun; the earlier inconsistency remains a relevant limitation.
 
-The experiment demonstrates that LLMs can make logical reasoning errors, even when they subsequently correct themselves.
+The latest prompt, raw response and correctness result are saved in `results/reasoning_results.json`.
 
 ### Evaluation Methodology Note
 
 Ratings represent manual assessments of individual experiment responses using the project's 1–5 rating criteria. The results are based on selected experiments and should not be interpreted as statistically measured model accuracy.
+
+The latest arithmetic and logic results, including prompts, expected answers, raw responses, correctness flags and token counts, are saved in `results/reasoning_results.json`.
 
 ## 9. Five Business Safeguards
 
@@ -448,7 +470,20 @@ Protect logs from exposing API keys and confidential information.
 
 These safeguards help improve reliability and accountability in business applications.
 
-## 10. Limitations
+## 10. Evidence Files
+
+The following JSON files retain the experiment prompts and outputs:
+
+| File | Contents |
+|---|---|
+| `results/experiment_results.json` | Five capability prompts, responses, ratings and token usage |
+| `results/hallucination_results.json` | Specific knowledge-cutoff test and hallucination comparison |
+| `results/context_results.json` | Short-context retrieval result |
+| `results/long_context_results.json` | Long-context retrieval result, including the 31,961-token input |
+| `results/reasoning_results.json` | Latest arithmetic and logic experiment records |
+| `results/business_safeguards.json` | Five business safeguards |
+
+## 11. Limitations
 
 The experiments identify several important limitations:
 
@@ -461,7 +496,7 @@ The experiments identify several important limitations:
 7. API availability, rate limits and model behaviour may vary.
 8. The arithmetic and logical response checkers use text-pattern validation and do not replace full semantic evaluation or manual review.
 
-## 11. Key Learnings
+## 12. Key Learnings
 
 Through this project, the following concepts were explored:
 
@@ -474,7 +509,7 @@ Through this project, the following concepts were explored:
 - Automated testing of generated code.
 - Responsible AI safeguards for business applications.
 
-## 12. Conclusion
+## 13. Conclusion
 
 This project demonstrates how Large Language Models can perform tasks such as summarisation, classification, information extraction, translation and code generation.
 
@@ -488,7 +523,7 @@ Reliable AI applications should therefore combine model capabilities with human 
 
 **The key learning is that LLMs are useful tools, but their outputs should be verified before being used for important business decisions.**
 
-## 13. Author
+## 14. Author
 
 **Kalyana Sundar**
 

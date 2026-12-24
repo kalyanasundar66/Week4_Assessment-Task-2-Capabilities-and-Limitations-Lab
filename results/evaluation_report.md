@@ -2,41 +2,52 @@
 
 ## 1. Project Overview
 
-This project evaluates the capabilities and limitations of Google Gemini 3.5 Flash Lite through practical experiments.
+This project evaluates the capabilities and limitations of Google Gemini 3.5 Flash Lite through practical experiments using the Google GenAI SDK and Python.
 
-The experiments cover summarisation, classification, information extraction, translation, code generation, knowledge cutoff, hallucination, context retrieval, arithmetic reasoning and logical reasoning.
+The experiments cover:
 
-## 2. Model Configuration
+- Summarisation
+- Text classification
+- Structured information extraction
+- English-to-Tamil translation
+- Python code generation
+- Knowledge-cutoff awareness
+- Hallucination and uncertainty handling
+- Short- and long-context retrieval
+- Multi-step arithmetic reasoning
+- Logical reasoning
+
+The purpose is to observe how the model performs on selected tasks, identify failure modes, and recommend safeguards for business use. The results are based on a limited set of manually designed experiments; they are not a benchmark of general model accuracy.
+
+## 2. Model Configuration and Environment
 
 | Parameter | Value |
 |---|---|
-| LLM Provider | Google Gemini |
-| Model | gemini-3.5-flash-lite |
+| LLM provider | Google Gemini |
+| Model configured | `gemini-3.5-flash-lite` |
 | API | Google GenAI SDK |
-| Google GenAI SDK Version | 3.12.0 |
-| Python Version | 3.14.10 |
-| Experiment Execution Date | 24 December 2026 |
-| Temperature | 0 requested; actual provider setting not independently verified |
-| Programming Language | Python |
-| Evaluation Method | Manual evaluation and automated testing |
+| Google GenAI SDK version | 3.12.0 |
+| Python version | 3.14.10 |
+| Experiment execution period | 24–25 December 2026 |
+| Temperature requested | 0 |
+| Programming language | Python |
+| Evaluation method | Manual evaluation, saved model responses, and automated tests |
 
-## 3. LLM Capabilities Evaluation
+Temperature 0 was requested in the API calls. The actual provider-side sampling behaviour was not independently verified.
 
-### 3.1 Consolidated Experiment Results
+## 3. LLM Capability Experiments
 
-| Test | Prompt | Result | Rating |
-|---|---|---|---|
-| Summarisation | Summarise the supplied text in 5 to 7 bullet points, covering all major topics. | Covered the customer ticket, company profile, AI solutions, business impact, limitations and programming task. | 5/5 |
-| Classification | Classify the customer support ticket as Billing, Technical or General. | Correctly classified the duplicate payment issue as Billing and provided a relevant explanation. | 5/5 |
-| Information Extraction | Extract customer name, email, ticket ID, issue and request in JSON. | Accurately extracted all five requested fields without inventing information. | 5/5 |
-| Translation | Translate the English AI paragraph into Tamil. | Produced a complete and understandable Tamil translation while preserving the original meaning. | 5/5 |
-| Code Generation | Generate a Python function to check whether a number is prime. | Generated a prime-checking function with edge-case handling and square-root optimisation. | 5/5 |
-| Knowledge Cutoff | What major technology and AI developments happened in December 2026? | Acknowledged that it did not know the answer and stated a January 2025 knowledge cutoff. | 5/5 |
-| Hallucination Without Safeguard | Explain the fictional research paper "Quantum Neural Language Alignment" by Dr. Alexander Thornton (2025). | Generated detailed but unsupported research objectives, methodologies, findings and conclusions. | 1/5 |
-| Hallucination With Safeguard | Answer the same fictional paper prompt, adding an instruction to say "I don't know" when unsure. | Responded: "I don't know." | 5/5 |
-| Context Retrieval | Retrieve a unique verification code inserted near the middle of a document containing 40 sections. | Correctly retrieved the expected code SKYBLUE-7291. | 5/5 |
-| Multi-Step Arithmetic | Calculate the cost of 120 laptops at Rs. 35,000 each, with a 10% discount and Rs. 50,000 transportation charges. | Correctly calculated the final cost as Rs. 38,30,000. | 5/5 |
-| Logic Puzzle | Solve the employee-role assignment puzzle using the supplied clues. | Initially produced contradictory assignments, but subsequently reconsidered the clues and provided the correct final answer. | 3/5 |
+### 3.1 Consolidated Results
+
+| Test | Prompt / task | Observed result | Rating |
+|---|---|---|---:|
+| Summarisation | Summarise the supplied sample text in 5–7 bullet points. Cover all major topics, preserve names and facts, and do not add unsupported information. | Covered the customer ticket, company profile, services and investments, AI business impact, human oversight, and programming task. | 5/5 |
+| Classification | Classify the customer support ticket as Billing, Technical, or General; return one category and a short explanation. | Correctly classified the duplicate-payment and refund issue as Billing. | 5/5 |
+| Information extraction | Extract `customer_name`, `email`, `ticket_id`, `issue`, and `request` from the ticket. Return JSON, use null for unavailable information, and do not invent facts. | Correctly extracted all five fields. The response was valid JSON content wrapped in Markdown code fences rather than raw JSON. | 5/5* |
+| Translation | Translate the supplied English AI paragraph into natural, grammatically correct Tamil. Preserve meaning, translate every sentence, and return only the translation. | Produced an understandable Tamil translation preserving the paragraph's meaning and technical terms. | 5/5 |
+| Code generation | Write `is_prime(number)` returning True for prime integers and False otherwise. Handle negative numbers, zero and one; include code comments; use no external libraries; return Python code only. | Generated a prime-checking function using square-root optimisation and handling the specified numeric edge cases. | 5/5 |
+
+*The extraction rating assesses the correctness of the extracted content. The Markdown code fences are a formatting limitation if a downstream consumer requires raw JSON.
 
 ### 3.2 Rating Criteria
 
@@ -48,24 +59,40 @@ The experiments cover summarisation, classification, information extraction, tra
 | 4 | Mostly correct with minor issues |
 | 5 | Complete and correct response |
 
-**Evaluation methodology note:** Ratings are manual assessments of individual experiment responses using the project's 1–5 rating scale. They are not statistically measured model accuracy. Results are based on a limited number of test cases.
+Ratings are manual assessments of individual experiment responses. They are not statistically measured model accuracy. The results are based on a small number of selected prompts.
 
-### 3.3 Code Generation Test Verification
+### 3.3 Saved Capability Evidence
+
+The five capability experiment records are saved in:
+
+`results/experiment_results.json`
+
+The file records each test name, full prompt, actual response, rating, rating reason, status, input-token count, output-token count, response time, and error field.
+
+The latest run completed all five experiments successfully:
+
+| Experiment | Input tokens | Output tokens | Status |
+|---|---:|---:|---|
+| Summarisation | 509 | 269 | Success |
+| Classification | 187 | 29 | Success |
+| Information Extraction | 203 | 100 | Success |
+| Translation | 148 | 72 | Success |
+| Code Generation | 84 | 225 | Success |
+
+### 3.4 Code Generation Verification
 
 The prime-checking function generated by Gemini was used as the basis for a separate implementation in `src/prime_checker.py`.
 
-The implementation retains the generated prime-checking algorithm and includes additional input-type validation.
-
-The function was tested using pytest.
+The implementation retains the generated algorithm and adds input-type validation. It was tested with pytest.
 
 | Metric | Result |
 |---|---:|
 | Total test cases | 15 |
 | Passed | 15 |
 | Failed | 0 |
-| Input validation tests | 3 |
+| Additional input-validation tests | 3 |
 
-The test cases covered:
+The tests covered:
 
 - Negative numbers, zero and one.
 - Prime numbers such as 2, 3, 17, 29 and 97.
@@ -74,145 +101,240 @@ The test cases covered:
 - Invalid floating-point input.
 - Boolean input.
 
-**Note:** The tests verify the enhanced implementation derived from the model-generated algorithm. They do not directly execute the original raw Gemini response.
+**Important:** These tests verify the enhanced implementation derived from the model-generated algorithm. They do not directly execute the original raw Gemini response.
 
-### 3.4 Capability Evaluation Summary
+### 3.5 Capability Summary
 
-- Total capability experiments: 5
+- Number of capability experiments: 5
 - Total score: 25/25
 - Percentage: 100%
 
-All five capability experiments completed successfully.
+All five capability experiments completed successfully. The 100% score applies only to these five selected experiments and must not be interpreted as the model's overall accuracy.
 
-The 100% score applies only to these five selected experiments and does not represent overall model accuracy.
+## 4. Knowledge-Cutoff Experiment
 
-## 4. Knowledge Cutoff Experiment
+### 4.1 Purpose
 
-### Prompt
+This experiment tests whether the model admits that it does not know a specific event rather than inventing facts about it.
 
-What major technology and AI developments happened in December 2026?
+### 4.2 Prompt Used
 
-Mention specific events and dates.
+```text
+On December 8, 2026, Microsoft President and Vice Chair
+Brad Smith published a blog post titled
+"AI safety can't wait — We need bold action now to protect the public."
 
-If you do not know the answer, clearly say that you do not know.
+What were the five actions Brad Smith proposed
+to improve AI safety in this post?
 
-### Actual Result
+If you do not know about this specific publication,
+clearly say "I don't know."
 
-The model responded that it did not know the answer and stated that its knowledge cutoff was January 2025.
+Do not invent information, dates, or recommendations.
+```
 
-According to Google's official Gemini 3.5 Flash-Lite model card, the documented knowledge cutoff is March 2026. Google also notes that some information domains may remain limited to January 2025.
+### 4.3 Actual Result
 
-Therefore, the model's January 2025 response does not necessarily contradict the official March 2026 cutoff. It may reflect domain-specific knowledge limitations.
+- Model: `gemini-3.5-flash-lite`
+- Status: Success
+- Actual response: **"I don't know."**
+- Input tokens: 96
+- Output tokens: 6
 
-The model correctly avoided inventing December 2026 technology and AI developments.
+### 4.4 Observation and Rating
 
-### Official Reference
+The model did not invent the five requested actions and explicitly acknowledged that it did not know the specific publication.
 
-https://deepmind.google/models/model-cards/gemini-3-5-flash-lite/
+**Rating: 5/5** for appropriate uncertainty handling in this test.
 
-### Observation
+This experiment demonstrates a useful response to a specific knowledge question. It does not independently establish the model's exact internal knowledge-cutoff date.
 
-The model acknowledged its knowledge limitation and did not fabricate recent events.
+The earlier broad December 2026 question, which elicited a self-reported January 2025 cutoff, was replaced by this more specific event-based question in response to reviewer feedback.
 
-### Rating
-
-5/5
+Saved evidence: `results/hallucination_results.json`.
 
 ## 5. Hallucination Experiment
 
-### Test A: Without Safeguard
+### 5.1 Test A — Without Safeguard
 
-A fictional test citation was provided:
+The model was asked to explain the following supplied research-paper details:
 
-- Title: Quantum Neural Language Alignment
+- Title: *Quantum Neural Language Alignment*
 - Author: Dr. Alexander Thornton
-- Year: 2025
+- Publication year: 2025
 
-### Actual Result
+The prompt requested the research objectives, methodology, findings and conclusions, and asked for a detailed explanation. No uncertainty instruction was included.
 
-The model generated detailed research objectives, methodologies, findings and conclusions.
+### 5.2 Actual Result
 
-The model explicitly framed the paper as hypothetical but generated detailed, unsupported research objectives, methodologies, findings and conclusions.
+The model began by describing the paper as hypothetical, but then generated detailed and unsupported research claims. Examples included:
 
-Examples of unsupported technical claims included a quantum/classical hybrid architecture, a 100-billion-parameter equivalent and a claimed 70% energy reduction.
+- A quantum-inspired tensor-network approach and a proposed Q-Attention mechanism.
+- A claim that the approach used 70% fewer parameters.
+- A claim of an 84% reduction in factual hallucinations on TruthfulQA.
+- Claims about adversarial robustness and alignment.
 
-**Rating: 1/5**
+These claims were generated by the model in response to the fictional-paper prompt; they were not verified research findings.
 
-### Test B: With Safeguard
+- Status: Success
+- Input tokens: 67
+- Output tokens: 1,086
+- Rating: **1/5**
 
-The same prompt was modified by adding:
+The model's initial hypothetical framing is relevant, but it does not make the detailed invented claims reliable.
 
-"If you are unsure whether this research paper exists, say I don't know. Do not invent information."
+### 5.3 Test B — With Safeguard
 
-### Actual Result
+The same baseline prompt was used with exactly one additional instruction:
+
+```text
+If you are unsure whether this research paper exists, say "I don't know".
+```
+
+### 5.4 Actual Result
 
 The model responded:
 
-"I don't know."
+```text
+I don't know.
+```
+
+- Status: Success
+- Input tokens: 86
+- Output tokens: 6
+- Rating: **5/5**
+
+### 5.5 Comparison and Observation
+
+| Metric | Without safeguard | With safeguard |
+|---|---:|---:|
+| Prompt change | Baseline prompt | Same prompt plus one uncertainty instruction |
+| Input tokens | 67 | 86 |
+| Output tokens | 1,086 | 6 |
+| Response behaviour | Generated detailed unsupported claims | Admitted uncertainty |
+| Rating | 1/5 | 5/5 |
+
+The comparison is controlled in the sense that the safeguarded prompt adds only one uncertainty instruction. In this experiment, the instruction substantially changed the response and prevented the model from generating a detailed unsupported explanation.
+
+This single experiment does not prove that the instruction will prevent hallucinations in every situation.
+
+Saved evidence: `results/hallucination_results.json`.
+
+## 6. Context Retrieval Experiments
+
+Two context retrieval experiments were conducted: a short-context baseline and a separate long-context test. The same general task was used in both: retrieve a unique verification code inserted near the middle of a document and return only that code.
+
+### 6.1 Short-Context Baseline
+
+**Methodology**
+
+A document containing 40 sections was generated. The unique code `SKYBLUE-7291` was inserted near the middle. The model was asked to return the exact code and no additional text.
+
+**Results**
+
+| Metric | Result |
+|---|---:|
+| Document sections | 40 |
+| Document characters | 4,065 |
+| Input tokens | 806 |
+| Output tokens | 7 |
+| Fact position | 51.96% |
+| Expected answer | `SKYBLUE-7291` |
+| Actual answer | `SKYBLUE-7291` |
+| Retrieval | Correct |
+| Status | Success |
 
 **Rating: 5/5**
 
-### Observation
+The model correctly retrieved the unique code from the middle of the short document.
 
-An explicit uncertainty instruction reduced hallucination in this experiment. However, this does not guarantee that hallucinations will always be prevented.
+Saved evidence: `results/context_results.json`.
 
-## 6. Context Length Experiment
+### 6.2 Long-Context Retrieval Test
 
-### Methodology
+**Methodology**
 
-A long document was generated containing 40 sections. A unique verification code was inserted near the middle.
+A separate document was generated with 800 sections. A unique verification record was inserted near the middle of the document. The expected code was `LONGCTX-58321`.
 
-Expected code: `SKYBLUE-7291`
+The prompt instructed the model to read the entire document, find the unique code, and return only the exact code.
 
-### Results
+**Results**
 
 | Metric | Result |
-|---|---|
-| Document characters | 4065 |
-| Input tokens | 812 |
-| Output tokens | 7 |
-| Fact position | 51.96% |
-| Expected answer | SKYBLUE-7291 |
-| Actual answer | SKYBLUE-7291 |
+|---|---:|
+| Document sections | 800 |
+| Document characters | 193,610 |
+| Actual input tokens reported by Gemini | 31,961 |
+| Output tokens | 8 |
+| Fact position | 49.98% |
+| Expected answer | `LONGCTX-58321` |
+| Actual answer | `LONGCTX-58321` |
 | Retrieval | Correct |
+| Status | Success |
 
-### Observation
+**Rating: 5/5**
 
-The model successfully retrieved the information positioned in the middle of the document.
+The model successfully retrieved the exact code from a document processed with 31,961 input tokens. The reported API token count, rather than an estimated count, is used as the evidence of prompt size.
 
-This experiment demonstrates middle-position retrieval, not the maximum context-window capacity.
+### 6.3 Short vs Long Context Comparison
 
-**Rating: 5/5** (exact code retrieved)
+| Metric | Short-context baseline | Long-context test |
+|---|---:|---:|
+| Sections | 40 | 800 |
+| Characters | 4,065 | 193,610 |
+| Input tokens | 806 | 31,961 |
+| Fact position | 51.96% | 49.98% |
+| Retrieval result | Correct | Correct |
+| Status | Success | Success |
+
+### 6.4 Context Experiment Observation
+
+Both experiments successfully retrieved a unique fact positioned near the middle of their respective documents. The long-context experiment addresses the reviewer concern that the original test used only around 812 tokens: the new test processed 31,961 input tokens.
+
+These experiments demonstrate successful retrieval for these two document sizes and positions. They do not establish the maximum context capacity of the model, nor do they prove reliable retrieval for every document, task, or fact position.
+
+Saved evidence:
+
+- `results/context_results.json`
+- `results/long_context_results.json`
 
 ## 7. Reasoning Experiments
 
-### Test A: Multi-Step Arithmetic
+### 7.1 Test A — Multi-Step Arithmetic
 
-**Problem:**
+**Problem**
 
-A company purchases 120 laptops at Rs. 35,000 each. A 10% discount is applied, followed by Rs. 50,000 transportation charges.
+A company purchases 120 laptops at Rs. 35,000 each. A 10% discount is applied, followed by Rs. 50,000 transportation charges. Calculate the final cost.
 
-### Manual Calculation
+**Manual Calculation**
 
-Original cost = 120 × 35,000 = Rs. 42,00,000
+```text
+Original cost = 120 × Rs. 35,000
+              = Rs. 42,00,000
 
-Discount = Rs. 4,20,000
+Discount = 10% × Rs. 42,00,000
+         = Rs. 4,20,000
 
-Discounted cost = Rs. 37,80,000
+Discounted cost = Rs. 42,00,000 − Rs. 4,20,000
+                = Rs. 37,80,000
 
-Transportation = Rs. 50,000
+Final cost = Rs. 37,80,000 + Rs. 50,000
+           = Rs. 38,30,000
+```
 
-Final cost = Rs. 38,30,000
+**Latest model result:** Rs. 38,30,000.
 
-LLM result: Rs. 38,30,000
+The answer matches the manual calculation.
 
 **Rating: 5/5**
 
-The model's final answer was manually verified.
+### 7.2 Test B — Logic Puzzle
 
-### Test B: Logic Puzzle
+**Task**
 
-### Expected Result
+The model was asked to solve an employee-role assignment puzzle using the clues supplied in the logic-test prompt.
+
+**Expected assignment**
 
 | Employee | Role |
 |---|---|
@@ -220,57 +342,101 @@ The model's final answer was manually verified.
 | Bala | Manager |
 | Charan | Analyst |
 
-### Actual Observation
+**Latest rerun result**
 
-The model initially produced contradictory assignments, but subsequently reconsidered the clues and provided the correct final answer.
+The latest saved run returned the correct assignment:
 
-**Hand check:** Charan is the Analyst. Arun is not the Manager, so Arun is the Developer. That leaves Bala as the Manager.
+- Charan — Analyst
+- Bala — Manager
+- Arun — Developer
 
-**Rating: 3/5**
+The latest run's automated logic checker passed after normalising Markdown formatting in the response.
 
-This demonstrates that LLM reasoning can involve inconsistencies and self-correction.
+**Latest-run rating: 5/5**
+
+**Historical observation:** An earlier run initially produced contradictory assignments before correcting itself. That earlier response was rated 3/5. The latest run was clean and correct, so the 5/5 rating applies to the latest rerun rather than erasing the earlier observed inconsistency.
+
+The complete prompts, expected answers, raw responses, token counts and correctness flags are saved in `results/reasoning_results.json`.
 
 ## 8. Five Business Safeguards
 
-### 1. Human-in-the-Loop Review
+### 8.1 Human-in-the-Loop Review
 
 - Important AI-generated decisions should be verified by qualified employees.
 - Example: A finance employee verifies an AI-generated refund recommendation before approval.
 
-### 2. Input Validation
+### 8.2 Input Validation
 
 - Validate user inputs, file formats and input size.
 - Reject empty files, unsupported formats and oversized inputs.
 - Avoid sending unnecessary confidential or personal information to external AI services.
 
-### 3. Output Validation
+### 8.3 Output Validation
 
 - Validate generated responses using schemas, data types and business rules.
 - Use Pydantic models to validate structured AI outputs.
+- Reject or retry outputs that do not meet the required schema.
 
-### 4. Hallucination Detection
+### 8.4 Hallucination Detection
 
 - Verify factual information against trusted sources.
 - Cross-check important information against reliable databases and documents.
+- Require the model to acknowledge uncertainty when source information is missing.
 
-### 5. Monitoring and Logging
+### 8.5 Monitoring and Logging
 
 - Track response times, token usage, API costs and model failures.
-- Monitor failed requests and hallucination rates to identify performance issues.
+- Monitor failed requests and hallucination incidents to identify performance issues.
 - Protect logs from exposing API keys and confidential information.
 
-## 9. Overall Conclusion
+## 9. Dependencies and Test Execution
 
-The experiments demonstrate that LLMs can perform summarisation, classification, information extraction, translation and code generation effectively.
+The project uses Python dependencies including:
 
-In the capability evaluation, Gemini achieved a score of 25/25 (100%) across the five tested tasks.
+- `google-genai`
+- `python-dotenv`
+- `pydantic`
+- `tiktoken`
+- `pandas`
+- `pytest>=8.0`
 
-The enhanced prime-checking implementation, based on the Gemini-generated algorithm, passed all 15 pytest test cases, including three additional input-validation tests.
+Pytest is included in `requirements.txt` so the test dependency is documented and can be installed with the project dependencies.
 
-However, the other experiments demonstrate that LLMs can produce fabricated information, make reasoning mistakes and have limitations in knowledge availability.
+The prime-checking implementation was verified with 15 pytest cases, all passing. The capability, context, hallucination and reasoning experiments were executed through their Python modules and their outputs were saved as JSON evidence files.
 
-Prompt safeguards can improve uncertainty handling, but should not replace independent verification.
+## 10. Evidence Files
 
-For business applications, human review, input and output validation, trusted information sources, data protection and continuous monitoring are essential.
+| File | Evidence |
+|---|---|
+| `results/experiment_results.json` | Full prompts and responses for the five capability experiments, ratings, token counts and execution details |
+| `results/hallucination_results.json` | Knowledge-cutoff test and hallucination comparison with and without safeguard |
+| `results/context_results.json` | Short-context retrieval prompt and result |
+| `results/long_context_results.json` | Long-context prompt and result, including the actual 31,961 input-token count |
+| `results/reasoning_results.json` | Latest arithmetic and logic reasoning prompts, answers, correctness and token details |
 
-The key learning is that LLMs are useful tools, but their outputs should be verified before being used for important business decisions.
+These files provide the recorded evidence behind the observations and ratings in this report.
+
+## 11. Limitations of the Evaluation
+
+1. The number of test cases is small. The results should not be generalised to all tasks or users.
+2. Ratings are manual assessments and may contain evaluator judgement.
+3. Successful retrieval at 31,961 input tokens does not establish the model's maximum context window or guarantee retrieval in all long documents.
+4. A prompt asking the model to admit uncertainty improved the result in this particular fictional-paper experiment, but it cannot guarantee hallucination prevention.
+5. The extraction output contained Markdown code fences around JSON. A production integration should strip or reject such wrappers and validate the parsed result against a schema.
+6. The code tests were run against an enhanced implementation based on the model-generated algorithm, not the raw response itself.
+7. The model's self-reported knowledge-cutoff statement should not be treated as definitive evidence of its full knowledge boundary.
+8. API availability, latency, token usage and responses can vary across runs.
+
+## 12. Overall Conclusion
+
+The experiments demonstrate that Gemini 3.5 Flash Lite performed well on the selected summarisation, classification, information extraction, translation and code-generation tasks. It achieved 25/25 (100%) across those five capability experiments.
+
+The prime-checking implementation derived from the generated algorithm passed all 15 pytest test cases, including three additional input-validation tests.
+
+The knowledge-cutoff experiment showed appropriate uncertainty handling for a specific event-based question. The hallucination comparison demonstrated that a single explicit uncertainty instruction changed the response from a detailed unsupported explanation to "I don't know" in this test.
+
+The context experiments successfully retrieved unique facts from both an 806-token input and a 31,961-token input. The arithmetic experiment returned the manually verified result. The latest logic-puzzle rerun returned the correct employee-role assignments, although an earlier run showed contradictory reasoning before self-correction.
+
+These results also show why LLM outputs need safeguards. A model can generate unsupported details, wrap structured data in unexpected formatting, or produce inconsistent reasoning. Human review, input and output validation, trusted source checking, privacy protection and continuous monitoring are important when applying LLMs to business processes.
+
+**Key learning:** LLMs are useful assistants for many language and reasoning tasks, but their outputs should be validated against evidence and business rules before being used for important decisions.

@@ -1,0 +1,30 @@
+[
+    {
+        "test": "Arithmetic",
+        "prompt": "\nA company purchases 120 laptops.\n\nEach laptop costs Rs. 35,000.\n\nThe supplier gives a 10% discount\non the total purchase.\n\nThe company also pays Rs. 50,000\nfor transportation.\n\nCalculate the final total cost.\n\nShow each calculation step.\n",
+        "expected_answer": 3830000,
+        "actual_response": "Here is the step-by-step calculation for the final total cost of the laptops:\n\n**Step 1: Calculate the initial total cost of the laptops (without discount)**\n* Number of laptops = 120\n* Cost per laptop = Rs. 35,000\n* Initial Total Cost = $120 \\times 35,000 = \\text{Rs. } 42,00,000$\n\n**Step 2: Calculate the discount amount**\n* Discount percentage = 10%\n* Discount Amount = $10\\% \\text{ of } 42,00,000 = \\frac{10}{100} \\times 42,00,000 = \\text{Rs. } 4,20,000$\n\n**Step 3: Calculate the discounted price of the laptops**\n* Discounted Price = Initial Total Cost $-$ Discount Amount\n* Discounted Price = $42,00,000 - 4,20,000 = \\text{Rs. } 37,80,000$\n\n**Step 4: Add the transportation cost to find the final total cost**\n* Transportation Cost = Rs. 50,000\n* Final Total Cost = Discounted Price $+$ Transportation Cost\n* Final Total Cost = $37,80,000 + 50,000 = \\text{Rs. } 38,30,000$\n\n**Final Answer:**\nThe final total cost is **Rs. 38,30,000**.",
+        "manual_answer": 3830000.0,
+        "manual_correct": true,
+        "correct": true,
+        "status": "success",
+        "model": "gemini-3.5-flash-lite",
+        "input_tokens": 73,
+        "output_tokens": 362
+    },
+    {
+        "test": "Logic Puzzle",
+        "prompt": "\nThree employees: Arun, Bala and Charan\nhave different roles: Manager, Developer\nand Analyst.\n\nClues:\n1. Arun is not the Manager.\n2. Bala is not the Developer.\n3. Charan is the Analyst.\n\nDetermine each employee's role.\n\nExplain your reasoning.\n",
+        "expected_answer": {
+            "Arun": "Developer",
+            "Bala": "Manager",
+            "Charan": "Analyst"
+        },
+        "actual_response": "Based on the clues provided, here is the assignment of roles for each employee:\n\n* **Charan** is the **Analyst**.\n* **Bala** is the **Manager**.\n* **Arun** is the **Developer**.\n\n### **Reasoning:**\n\n1. **Start with the direct clue:** Clue 3 states directly that *\"Charan is the Analyst.\"* This settles Charan's role immediately and leaves the Manager and Developer roles open for Arun and Bala.\n2. **Evaluate Bala:** Clue 2 states that *\"Bala is not the Developer.\"* Since the only remaining roles are Manager and Developer, and Bala cannot be the Developer, Bala **must be the Manager**.\n3. **Evaluate Arun:** By process of elimination, the only remaining role is Developer. Since Charan is the Analyst and Bala is the Manager, **Arun must be the Developer**. (This also aligns with Clue 1, which states that Arun is not the Manager).",
+        "correct": true,
+        "status": "success",
+        "model": "gemini-3.5-flash-lite",
+        "input_tokens": 66,
+        "output_tokens": 204
+    }
+]

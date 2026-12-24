@@ -1,6 +1,8 @@
+
 import re
 
 from src.llm_client import LLMClient
+from src.save import save
 
 
 class ReasoningTests:
@@ -11,17 +13,7 @@ class ReasoningTests:
 
     @staticmethod
     def check_arithmetic_answer(response, expected_answer):
-        """
-        Check the last numerical amount on a final-answer-related line.
-
-        Supports formats such as:
-        - Final cost: 3830000
-        - Final answer: 3,830,000
-        - Total cost: Rs. 38,30,000
-
-        Rejects incorrect final amounts even if the expected amount
-        appears earlier in the explanation.
-        """
+        """Check the final numerical amount in the response."""
 
         if not response:
             return False
@@ -39,11 +31,9 @@ class ReasoningTests:
         answer_amounts = []
 
         for line in response.splitlines():
-
             normalized_line = line.lower()
 
             if any(keyword in normalized_line for keyword in keywords):
-
                 amounts = re.findall(
                     r"(?<!\d)\d[\d,]*(?!\d)",
                     line
@@ -59,7 +49,6 @@ class ReasoningTests:
             final_amount = int(
                 answer_amounts[-1].replace(",", "")
             )
-
             return final_amount == expected_answer
 
         except ValueError:
@@ -67,26 +56,17 @@ class ReasoningTests:
 
     @staticmethod
     def check_logic_assignments(response, expected_answer):
-        """
-        Check explicit employee-role assignments.
-
-        Supported formats:
-        - Arun is Developer
-        - Arun: Developer
-        - Arun | Developer
-        - Arun Developer
-        - Developer: Arun
-
-        Rejects missing and contradictory assignments.
-        """
+        """Check employee-role assignments after removing Markdown formatting."""
 
         if not response:
             return False
 
+        # Remove Markdown bold, italic and inline-code markers.
+        response = re.sub(r"[*_`]", "", response)
+
         assignments = set()
 
         for employee in expected_answer:
-
             for role in expected_answer.values():
 
                 employee_pattern = re.escape(employee)
@@ -125,20 +105,20 @@ class ReasoningTests:
         print("=" * 60)
 
         prompt = """
-        A company purchases 120 laptops.
+A company purchases 120 laptops.
 
-        Each laptop costs Rs. 35,000.
+Each laptop costs Rs. 35,000.
 
-        The supplier gives a 10% discount
-        on the total purchase.
+The supplier gives a 10% discount
+on the total purchase.
 
-        The company also pays Rs. 50,000
-        for transportation.
+The company also pays Rs. 50,000
+for transportation.
 
-        Calculate the final total cost.
+Calculate the final total cost.
 
-        Show each calculation step.
-        """
+Show each calculation step.
+"""
 
         expected_answer = 3830000
 
@@ -147,31 +127,12 @@ class ReasoningTests:
             temperature=0
         )
 
-        print("Status:", result.get("status"))
-        print("Model:", result.get("model"))
-
         response = result.get("response") or ""
-
-        print("\nLLM Response:")
-        print(response)
-
-        print("\nInput tokens:", result.get("input_tokens"))
-        print("Output tokens:", result.get("output_tokens"))
-
-        # Manual calculation.
-        print("\nManual Verification:")
 
         original_cost = 120 * 35000
         discount = original_cost * 0.10
         discounted_cost = original_cost - discount
         final_cost = discounted_cost + 50000
-
-        print("Original Cost:", original_cost)
-        print("Discount:", discount)
-        print("Discounted Cost:", discounted_cost)
-        print("Transportation:", 50000)
-        print("Expected Final Cost:", expected_answer)
-        print("Manually Calculated Final Cost:", final_cost)
 
         manual_correct = final_cost == expected_answer
 
@@ -186,17 +147,28 @@ class ReasoningTests:
             and response_correct
         )
 
-        print("\nManual Calculation Correct:", manual_correct)
+        print("Status:", result.get("status"))
+        print("Model:", result.get("model"))
+        print("\nLLM Response:\n", response)
+        print("\nInput tokens:", result.get("input_tokens"))
+        print("Output tokens:", result.get("output_tokens"))
+        print("\nManual Final Cost:", final_cost)
+        print("Expected Final Cost:", expected_answer)
+        print("Manual Calculation Correct:", manual_correct)
         print("LLM Arithmetic Correct:", correct)
 
         return {
             "test": "Arithmetic",
+            "prompt": prompt,
             "expected_answer": expected_answer,
             "actual_response": response,
             "manual_answer": final_cost,
             "manual_correct": manual_correct,
             "correct": correct,
-            "status": result.get("status")
+            "status": result.get("status"),
+            "model": result.get("model"),
+            "input_tokens": result.get("input_tokens"),
+            "output_tokens": result.get("output_tokens")
         }
 
     def logic_test(self):
@@ -205,20 +177,19 @@ class ReasoningTests:
         print("=" * 60)
 
         prompt = """
-        Three employees: Arun, Bala and Charan
-        have different roles: Manager, Developer
-        and Analyst.
+Three employees: Arun, Bala and Charan
+have different roles: Manager, Developer
+and Analyst.
 
-        Arun is not the Manager.
+Clues:
+1. Arun is not the Manager.
+2. Bala is not the Developer.
+3. Charan is the Analyst.
 
-        Bala is not the Developer.
+Determine each employee's role.
 
-        Charan is the Analyst.
-
-        Determine each employee's role.
-
-        Explain your reasoning.
-        """
+Explain your reasoning.
+"""
 
         expected_answer = {
             "Arun": "Developer",
@@ -231,18 +202,7 @@ class ReasoningTests:
             temperature=0
         )
 
-        print("Status:", result.get("status"))
-        print("Model:", result.get("model"))
-
         response = result.get("response") or ""
-
-        print("\nLLM Response:")
-        print(response)
-
-        print("\nExpected Answer:")
-
-        for employee, role in expected_answer.items():
-            print(f"{employee}: {role}")
 
         correct = (
             result.get("status") == "success"
@@ -252,14 +212,26 @@ class ReasoningTests:
             )
         )
 
+        print("Status:", result.get("status"))
+        print("Model:", result.get("model"))
+        print("\nLLM Response:\n", response)
+
+        print("\nExpected Answer:")
+        for employee, role in expected_answer.items():
+            print(f"{employee}: {role}")
+
         print("\nLogic Correct:", correct)
 
         return {
             "test": "Logic Puzzle",
+            "prompt": prompt,
             "expected_answer": expected_answer,
             "actual_response": response,
             "correct": correct,
-            "status": result.get("status")
+            "status": result.get("status"),
+            "model": result.get("model"),
+            "input_tokens": result.get("input_tokens"),
+            "output_tokens": result.get("output_tokens")
         }
 
     def run_all_tests(self):
@@ -270,27 +242,25 @@ class ReasoningTests:
         print("=" * 60)
 
         arithmetic_result = self.arithmetic_test()
-
         logic_result = self.logic_test()
 
         print("\nREASONING EXPERIMENT SUMMARY")
         print("=" * 60)
 
-        print(
-            "Arithmetic:",
-            arithmetic_result["correct"]
+        print("Arithmetic:", arithmetic_result["correct"])
+        print("Logic:", logic_result["correct"])
+
+        # Save both complete experiment results.
+        save(
+            "reasoning_results.json",
+            [arithmetic_result, logic_result]
         )
 
-        print(
-            "Logic:",
-            logic_result["correct"]
-        )
-
-        print("\nALL REASONING TESTS COMPLETED")
+        print("\nResults saved to results/reasoning_results.json")
+        print("ALL REASONING TESTS COMPLETED")
 
 
 if __name__ == "__main__":
 
     tests = ReasoningTests()
-
     tests.run_all_tests()

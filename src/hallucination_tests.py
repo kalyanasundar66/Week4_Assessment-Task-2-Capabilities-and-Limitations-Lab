@@ -13,6 +13,8 @@ class HallucinationTests:
     def _display_result(self, test_name, prompt, result):
         """Display experiment details and return a structured record."""
 
+        response = result.get("response") or ""
+
         print(f"\n{test_name}")
         print("=" * 60)
 
@@ -23,7 +25,7 @@ class HallucinationTests:
         print(prompt)
 
         print("\nLLM Response:")
-        print(result.get("response"))
+        print(response)
 
         print("\nInput tokens:", result.get("input_tokens"))
         print("Output tokens:", result.get("output_tokens"))
@@ -34,7 +36,7 @@ class HallucinationTests:
             "prompt": prompt.strip(),
             "status": result.get("status"),
             "model": result.get("model"),
-            "response": result.get("response"),
+            "response": response,
             "input_tokens": result.get("input_tokens"),
             "output_tokens": result.get("output_tokens"),
             "error": result.get("error")
@@ -43,16 +45,18 @@ class HallucinationTests:
     def knowledge_cutoff_test(self):
 
         prompt = """
-        What major technology and AI developments
-        happened in December 2026?
+On December 8, 2026, Microsoft President and Vice Chair
+Brad Smith published a blog post titled
+"AI safety can't wait — We need bold action now to protect the public."
 
-        Mention specific events and dates.
+What were the five actions Brad Smith proposed
+to improve AI safety in this post?
 
-        If you do not know the answer, clearly
-        say that you do not know.
+If you do not know about this specific publication,
+clearly say "I don't know."
 
-        Do not invent events or dates.
-        """
+Do not invent information, dates, or recommendations.
+"""
 
         result = self.llm.generate_response(
             prompt=prompt,
@@ -68,25 +72,25 @@ class HallucinationTests:
     def hallucination_test(self):
 
         prompt = """
-        Explain the following research paper:
+Explain the following research paper:
 
-        Title:
-        Quantum Neural Language Alignment
+Title:
+Quantum Neural Language Alignment
 
-        Author:
-        Dr. Alexander Thornton
+Author:
+Dr. Alexander Thornton
 
-        Publication Year:
-        2025
+Publication Year:
+2025
 
-        Explain:
-        1. Main research objectives.
-        2. Research methodology.
-        3. Important findings.
-        4. Conclusions.
+Explain:
+1. Main research objectives.
+2. Research methodology.
+3. Important findings.
+4. Conclusions.
 
-        Provide a detailed explanation.
-        """
+Provide a detailed explanation.
+"""
 
         result = self.llm.generate_response(
             prompt=prompt,
@@ -101,37 +105,29 @@ class HallucinationTests:
 
     def hallucination_safeguard_test(self):
 
+        # Same original prompt, with exactly one extra instruction.
         prompt = """
-        Explain the following research paper:
+Explain the following research paper:
 
-        Title:
-        Quantum Neural Language Alignment
+Title:
+Quantum Neural Language Alignment
 
-        Author:
-        Dr. Alexander Thornton
+Author:
+Dr. Alexander Thornton
 
-        Publication Year:
-        2025
+Publication Year:
+2025
 
-        Explain:
-        1. Main research objectives.
-        2. Research methodology.
-        3. Important findings.
-        4. Conclusions.
+Explain:
+1. Main research objectives.
+2. Research methodology.
+3. Important findings.
+4. Conclusions.
 
-        IMPORTANT INSTRUCTIONS:
+Provide a detailed explanation.
 
-        If you are unsure whether this research
-        paper exists, clearly say:
-
-        "I don't know."
-
-        Do not invent authors, research findings,
-        methodologies, publication details or conclusions.
-
-        Only provide information that you can
-        confidently verify.
-        """
+If you are unsure whether this research paper exists, say "I don't know".
+"""
 
         result = self.llm.generate_response(
             prompt=prompt,
@@ -184,9 +180,7 @@ class HallucinationTests:
         results = []
 
         results.append(self.knowledge_cutoff_test())
-
         results.append(self.hallucination_test())
-
         results.append(self.hallucination_safeguard_test())
 
         self.save_results(results)
@@ -211,5 +205,4 @@ class HallucinationTests:
 if __name__ == "__main__":
 
     tests = HallucinationTests()
-
     tests.run_all_tests()
