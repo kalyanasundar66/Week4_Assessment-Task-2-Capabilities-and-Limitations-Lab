@@ -1,0 +1,71 @@
+
+==================================================
+SAMPLE 1: CUSTOMER SUPPORT TICKET
+==================================================
+
+Customer Name: Arun Kumar
+Email: arun@example.com
+Ticket ID: TKT-1001
+Date: December 20, 2026
+
+Issue:
+I purchased a laptop on December 20, 2026.
+The payment of Rs. 45,000 was deducted twice
+from my bank account, but I received only one
+order confirmation.
+
+I contacted customer support twice, but the
+issue has not been resolved.
+
+Request:
+Please investigate the duplicate payment and
+refund the additional amount.
+
+==================================================
+SAMPLE 2: COMPANY DESCRIPTION
+==================================================
+
+TechNova Solutions is an IT services company
+established in 2015.
+
+The company provides software development,
+cloud computing, data analytics and artificial
+intelligence solutions.
+
+It employs approximately 250 professionals
+and serves customers across India, Singapore
+and the United Arab Emirates.
+
+The company recently started investing in
+Generative AI and automation technologies.
+
+==================================================
+SAMPLE 3: TRANSLATION TEXT
+==================================================
+
+Artificial intelligence is transforming
+the modern business environment.
+
+Companies use machine learning and large
+language models to automate repetitive tasks,
+improve customer service and analyze data.
+
+However, AI systems can sometimes generate
+incorrect information. Therefore, human
+verification is important.
+
+==================================================
+SAMPLE 4: CODE GENERATION
+==================================================
+
+Programming Task:
+
+Write a Python function that:
+
+1. Accepts an integer as input.
+2. Checks whether the number is prime.
+3. Returns True if the number is prime.
+4. Returns False otherwise.
+
+The function must handle negative numbers,
+zero, one and positive integers correctly.

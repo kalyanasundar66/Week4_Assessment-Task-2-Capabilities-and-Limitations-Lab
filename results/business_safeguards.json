@@ -1,0 +1,32 @@
+[
+    {
+        "id": 1,
+        "name": "Human-in-the-Loop Review",
+        "description": "Important AI-generated decisions must be reviewed by qualified human employees before approval or execution.",
+        "example": "A finance employee verifies an AI-generated refund recommendation before processing."
+    },
+    {
+        "id": 2,
+        "name": "Input Validation",
+        "description": "Validate user inputs, file formats, input lengths and required fields before sending information to the LLM.",
+        "example": "Reject empty resumes, unsupported files and excessively large inputs."
+    },
+    {
+        "id": 3,
+        "name": "Output Validation",
+        "description": "Validate LLM-generated responses using predefined schemas, data types and business rules.",
+        "example": "Use Pydantic to validate extracted customer information and JSON responses."
+    },
+    {
+        "id": 4,
+        "name": "Hallucination Detection",
+        "description": "Verify factual AI-generated information against trusted databases, documents and authoritative sources.",
+        "example": "Verify research references and financial information before displaying them to users."
+    },
+    {
+        "id": 5,
+        "name": "Monitoring and Logging",
+        "description": "Monitor model performance, response time, token usage, API costs and failure rates.",
+        "example": "Record failed API requests and track hallucination rates during evaluation."
+    }
+]
