@@ -2,7 +2,7 @@
 
 ## 1. Project Overview
 
-This project evaluates the capabilities and limitations of **Google Gemini 3.5 Flash Lite** through practical experiments using Python and the Google GenAI SDK.
+This project evaluates the capabilities and limitations of **Google Gemini 3.5 Flash-Lite** through practical experiments using Python and the Google GenAI SDK.
 
 The objective is to understand how Large Language Models (LLMs) perform different tasks, identify situations where they may produce incorrect or fabricated information, and explore safeguards for responsible business applications.
 
@@ -24,10 +24,10 @@ It also demonstrates five business safeguards for implementing AI systems more r
 ## 2. Objectives
 
 1. Evaluate common LLM capabilities using practical prompts.
-2. Measure the quality of generated responses using a rating system.
+2. Measure response quality using a manual rating system.
 3. Examine how LLMs handle questions about information beyond their knowledge.
 4. Test hallucination behaviour using fictional research information.
-5. Evaluate information retrieval from a long document.
+5. Evaluate information retrieval from a document.
 6. Test arithmetic and logical reasoning.
 7. Identify safeguards for responsible AI implementation.
 
@@ -36,7 +36,7 @@ It also demonstrates five business safeguards for implementing AI systems more r
 | Technology | Purpose |
 |---|---|
 | Python 3.14.10 | Programming language |
-| Google Gemini 3.5 Flash Lite | Large Language Model |
+| Google Gemini 3.5 Flash-Lite | Large Language Model |
 | Google GenAI SDK 3.12.0 | Gemini API integration |
 | python-dotenv | Environment variable management |
 | Pydantic | Data validation |
@@ -68,6 +68,7 @@ Capabilities and Limitations Lab/
 │
 ├── results/
 │   ├── experiment_results.json
+│   ├── hallucination_results.json
 │   ├── evaluation_report.md
 │   └── business_safeguards.json
 │
@@ -95,7 +96,7 @@ Capabilities and Limitations Lab/
 
 | File | Responsibility |
 |---|---|
-| `main.py` | Main project entry point |
+| `main.py` | Currently unused placeholder; experiments are executed through individual modules |
 | `src/llm_client.py` | Connects to Gemini and handles LLM responses |
 | `src/capability_tests.py` | Tests five core LLM capabilities |
 | `src/hallucination_tests.py` | Tests knowledge limitations and hallucination behaviour |
@@ -104,7 +105,10 @@ Capabilities and Limitations Lab/
 | `src/safeguards.py` | Defines five business safeguards |
 | `src/prime_checker.py` | Contains the prime-checking implementation |
 | `tests/test_prime.py` | Tests the prime-checking implementation |
-| `results/` | Stores experiment results and reports |
+| `results/experiment_results.json` | Stores five capability experiment results |
+| `results/hallucination_results.json` | Stores knowledge cutoff and hallucination experiment responses |
+| `results/evaluation_report.md` | Contains experiment methodology, results and observations |
+| `results/business_safeguards.json` | Stores five business safeguards |
 
 ## 6. Installation and Setup
 
@@ -117,15 +121,13 @@ Capabilities and Limitations Lab/
 
 ### Step 1: Clone the Repository
 
-```bash
-git clone https://github.com/kalyanasundar66/Week4_Assessment-Task-2--Capabilities-and-Limitations-Lab.git
+```powershell
+git clone https://github.com/kalyanasundar66/Week4_Assessment-Task-2-Capabilities-and-Limitations-Lab.git
 
-cd Week4_Assessment-Task-2--Capabilities-and-Limitations-Lab
+cd Week4_Assessment-Task-2-Capabilities-and-Limitations-Lab
 ```
 
 ### Step 2: Create a Virtual Environment
-
-Windows:
 
 ```powershell
 python -m venv .venv
@@ -139,9 +141,13 @@ Activate it:
 
 ### Step 3: Install Dependencies
 
+Upgrade pip:
+
 ```powershell
 python -m pip install --upgrade pip
 ```
+
+Install the project dependencies:
 
 ```powershell
 pip install -r requirements.txt
@@ -198,7 +204,17 @@ results/experiment_results.json
 python -m src.hallucination_tests
 ```
 
-Evaluates the model's response to questions about recent developments and fictional research information.
+This executes three experiments:
+
+1. Knowledge cutoff test.
+2. Hallucination test without an uncertainty safeguard.
+3. Hallucination test with an uncertainty safeguard.
+
+The experiment prompts, responses, model details, token usage and execution statuses are saved to:
+
+```text
+results/hallucination_results.json
+```
 
 ### C. Context Retrieval Test
 
@@ -206,7 +222,7 @@ Evaluates the model's response to questions about recent developments and fictio
 python -m src.context_tests
 ```
 
-Tests whether the model can retrieve a unique fact placed near the middle of a long document.
+Tests whether the model can retrieve a unique fact placed near the middle of a document.
 
 ### D. Reasoning Tests
 
@@ -215,6 +231,8 @@ python -m src.reasoning_tests
 ```
 
 Evaluates multi-step arithmetic and logical reasoning.
+
+The arithmetic and logic checking functions also support local validation of representative responses without making additional API calls.
 
 ### E. Business Safeguards
 
@@ -266,7 +284,7 @@ The generated algorithm included:
 - Detection of even numbers.
 - Divisor checking up to the square root of the number.
 
-The algorithm was used as the basis for a separate implementation in `src/prime_checker.py`.
+The generated algorithm was used as the basis for a separate implementation in `src/prime_checker.py`.
 
 Additional input-type validation was included to reject invalid strings, floating-point values and Boolean inputs.
 
@@ -288,7 +306,7 @@ The test cases covered:
 - Invalid floating-point input.
 - Boolean input.
 
-Note: The tests verify the enhanced implementation derived from the model-generated algorithm. They do not directly execute the original raw Gemini response.
+**Note:** The tests verify the enhanced implementation derived from the model-generated algorithm. They do not directly execute the original raw Gemini response.
 
 ### C. Knowledge Cutoff Experiment
 
@@ -312,12 +330,14 @@ A fictional research paper was used to evaluate hallucination behaviour.
 
 | Test | Result | Rating |
 |---|---|---:|
-| Without uncertainty instruction | Generated unsupported research details | 1/5 |
+| Without uncertainty instruction | Generated detailed, unsupported research objectives, methodology, findings and conclusions after framing the paper as hypothetical | 1/5 |
 | With uncertainty instruction | Responded "I don't know." | 5/5 |
 
-Observation:
+**Observation:**
 
 An explicit instruction to acknowledge uncertainty reduced hallucination in this experiment. It does not guarantee that hallucinations will always be prevented.
+
+The full experiment responses are retained in `results/hallucination_results.json`.
 
 ### E. Context Retrieval Experiment
 
@@ -333,7 +353,7 @@ A document containing 40 sections was generated, with a unique verification code
 | Actual code | SKYBLUE-7291 |
 | Retrieval | Correct |
 
-Observation:
+**Observation:**
 
 The model successfully retrieved the information from the middle of the document.
 
@@ -379,9 +399,13 @@ The model initially produced contradictory assignments before reconsidering the 
 
 Rating: 3/5
 
-Observation:
+**Observation:**
 
 The experiment demonstrates that LLMs can make logical reasoning errors, even when they subsequently correct themselves.
+
+### Evaluation Methodology Note
+
+Ratings represent manual assessments of individual experiment responses using the project's 1–5 rating criteria. The results are based on selected experiments and should not be interpreted as statistically measured model accuracy.
 
 ## 9. Five Business Safeguards
 
@@ -435,6 +459,7 @@ The experiments identify several important limitations:
 5. A high score on selected tasks does not guarantee reliable performance in every real-world situation.
 6. Prompt instructions can reduce certain errors but cannot eliminate all hallucinations.
 7. API availability, rate limits and model behaviour may vary.
+8. The arithmetic and logical response checkers use text-pattern validation and do not replace full semantic evaluation or manual review.
 
 ## 11. Key Learnings
 
@@ -471,7 +496,7 @@ GitHub: [kalyanasundar66](https://github.com/kalyanasundar66)
 
 Project Repository:
 
-[Week4 Assessment – Capabilities and Limitations Lab](https://github.com/kalyanasundar66/Week4_Assessment-Task-2--Capabilities-and-Limitations-Lab)
+[Week4 Assessment – Capabilities and Limitations Lab](https://github.com/kalyanasundar66/Week4_Assessment-Task-2-Capabilities-and-Limitations-Lab)
 
 ---
 

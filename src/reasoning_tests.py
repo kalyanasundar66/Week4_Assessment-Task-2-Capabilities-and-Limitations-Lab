@@ -1,3 +1,4 @@
+import re
 
 from src.llm_client import LLMClient
 
@@ -7,6 +8,116 @@ class ReasoningTests:
 
     def __init__(self):
         self.llm = LLMClient()
+
+    @staticmethod
+    def check_arithmetic_answer(response, expected_answer):
+        """
+        Check the last numerical amount on a final-answer-related line.
+
+        Supports formats such as:
+        - Final cost: 3830000
+        - Final answer: 3,830,000
+        - Total cost: Rs. 38,30,000
+
+        Rejects incorrect final amounts even if the expected amount
+        appears earlier in the explanation.
+        """
+
+        if not response:
+            return False
+
+        keywords = (
+            "final",
+            "answer",
+            "therefore",
+            "hence",
+            "grand total",
+            "total cost",
+            "total amount"
+        )
+
+        answer_amounts = []
+
+        for line in response.splitlines():
+
+            normalized_line = line.lower()
+
+            if any(keyword in normalized_line for keyword in keywords):
+
+                amounts = re.findall(
+                    r"(?<!\d)\d[\d,]*(?!\d)",
+                    line
+                )
+
+                if amounts:
+                    answer_amounts.extend(amounts)
+
+        if not answer_amounts:
+            return False
+
+        try:
+            final_amount = int(
+                answer_amounts[-1].replace(",", "")
+            )
+
+            return final_amount == expected_answer
+
+        except ValueError:
+            return False
+
+    @staticmethod
+    def check_logic_assignments(response, expected_answer):
+        """
+        Check explicit employee-role assignments.
+
+        Supported formats:
+        - Arun is Developer
+        - Arun: Developer
+        - Arun | Developer
+        - Arun Developer
+        - Developer: Arun
+
+        Rejects missing and contradictory assignments.
+        """
+
+        if not response:
+            return False
+
+        assignments = set()
+
+        for employee in expected_answer:
+
+            for role in expected_answer.values():
+
+                employee_pattern = re.escape(employee)
+                role_pattern = re.escape(role)
+
+                # Employee followed by role.
+                employee_first = re.search(
+                    rf"\b{employee_pattern}\b\s*"
+                    rf"(?:is\s+(?:the\s+)?|[:|]\s*|-+\s*|\s+)"
+                    rf"\b{role_pattern}\b",
+                    response,
+                    re.IGNORECASE
+                )
+
+                # Role followed by employee.
+                role_first = re.search(
+                    rf"\b{role_pattern}\b\s*:\s*"
+                    rf"\b{employee_pattern}\b",
+                    response,
+                    re.IGNORECASE
+                )
+
+                if employee_first or role_first:
+                    assignments.add((employee, role))
+
+        expected_assignments = {
+            (employee, role)
+            for employee, role in expected_answer.items()
+        }
+
+        return assignments == expected_assignments
 
     def arithmetic_test(self):
 
@@ -36,15 +147,18 @@ class ReasoningTests:
             temperature=0
         )
 
-        print("Status:", result["status"])
-        print("Model:", result["model"])
+        print("Status:", result.get("status"))
+        print("Model:", result.get("model"))
+
+        response = result.get("response") or ""
 
         print("\nLLM Response:")
-        print(result["response"])
+        print(response)
 
-        print("\nInput tokens:", result["input_tokens"])
-        print("Output tokens:", result["output_tokens"])
+        print("\nInput tokens:", result.get("input_tokens"))
+        print("Output tokens:", result.get("output_tokens"))
 
+        # Manual calculation.
         print("\nManual Verification:")
 
         original_cost = 120 * 35000
@@ -57,28 +171,32 @@ class ReasoningTests:
         print("Discounted Cost:", discounted_cost)
         print("Transportation:", 50000)
         print("Expected Final Cost:", expected_answer)
+        print("Manually Calculated Final Cost:", final_cost)
 
-        # Check whether expected amount appears in response
-        response = result.get("response") or ""
+        manual_correct = final_cost == expected_answer
 
-        normalized_response = (
-            response.replace(",", "")
-            .replace("₹", "")
-            .replace("Rs.", "")
-            .replace("Rs", "")
+        response_correct = self.check_arithmetic_answer(
+            response,
+            expected_answer
         )
 
-        correct = str(expected_answer) in normalized_response
+        correct = (
+            result.get("status") == "success"
+            and manual_correct
+            and response_correct
+        )
 
-        print("\nArithmetic Correct:", correct)
+        print("\nManual Calculation Correct:", manual_correct)
+        print("LLM Arithmetic Correct:", correct)
 
         return {
             "test": "Arithmetic",
             "expected_answer": expected_answer,
             "actual_response": response,
             "manual_answer": final_cost,
+            "manual_correct": manual_correct,
             "correct": correct,
-            "status": result["status"]
+            "status": result.get("status")
         }
 
     def logic_test(self):
@@ -113,25 +231,25 @@ class ReasoningTests:
             temperature=0
         )
 
-        print("Status:", result["status"])
-        print("Model:", result["model"])
+        print("Status:", result.get("status"))
+        print("Model:", result.get("model"))
+
+        response = result.get("response") or ""
 
         print("\nLLM Response:")
-        print(result["response"])
+        print(response)
 
         print("\nExpected Answer:")
+
         for employee, role in expected_answer.items():
             print(f"{employee}: {role}")
 
-        response = (
-            result.get("response") or ""
-        ).lower()
-
-        # Check employee-role combinations
-        correct = all(
-            employee.lower() in response
-            and role.lower() in response
-            for employee, role in expected_answer.items()
+        correct = (
+            result.get("status") == "success"
+            and self.check_logic_assignments(
+                response,
+                expected_answer
+            )
         )
 
         print("\nLogic Correct:", correct)
@@ -139,9 +257,9 @@ class ReasoningTests:
         return {
             "test": "Logic Puzzle",
             "expected_answer": expected_answer,
-            "actual_response": result.get("response"),
+            "actual_response": response,
             "correct": correct,
-            "status": result["status"]
+            "status": result.get("status")
         }
 
     def run_all_tests(self):
