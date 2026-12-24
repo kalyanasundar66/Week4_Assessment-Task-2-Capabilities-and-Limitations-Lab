@@ -1,4 +1,3 @@
-
 import json
 import time
 from pathlib import Path
@@ -327,9 +326,11 @@ Provide Python code only.
             prompt,
             rating=5,
             reason=(
-                "Generated a correct prime-checking function with "
-                "edge-case handling and efficient square-root optimisation. "
-                "Successfully passed all 12 pytest test cases."
+                "Gemini generated a prime-checking algorithm with "
+                "edge-case handling and square-root optimisation. "
+                "The enhanced implementation derived from this algorithm "
+                "passed all 15 pytest test cases, including 3 additional "
+                "input-validation tests."
             )
         )
 
