@@ -146,7 +146,7 @@ Both tests successfully retrieved the unique code placed near the middle of the 
 | Git working tree | Clean at the last reported verification |
 | GitHub synchronization | Up to date at the last reported verification |
 
-**Latest repository commit reported:** `cff03c1` — `Update README with submission summary architecture`
+**Latest repository commit:** `f6218a5` — `Expand submission summary with detailed experiment results`
 
 ## 7. Limitations and Evaluation Notes
 
